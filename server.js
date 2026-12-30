@@ -13,7 +13,7 @@ const body = req => new Promise(r => { let s = ''; req.on('data', c => s += c); 
 
 // 貼永慶短網址自動匯入：抓公開頁面，解析標題/總價/坪數/格局/樓層/路段/照片
 async function importListing(url) {
-  if (!/^https?:\/\/(x\.ychouse\.tw|www\.yungching\.com\.tw|ychouse\.tw)/.test(url)) throw new Error('目前只支援永慶短網址（x.ychouse.tw）');
+  if (!/^https?:\/\/(x\.ychouse\.tw|www\.yungching\.com\.tw|ychouse\.tw|www\.ycut\.com\.tw|ycut\.com\.tw)/.test(url)) throw new Error('目前只支援永慶網址（x.ychouse.tw 或 www.ycut.com.tw）');
   const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'follow' });
   if (!r.ok) throw new Error('抓取失敗，HTTP ' + r.status);
   const html = await r.text();
