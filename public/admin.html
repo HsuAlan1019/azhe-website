@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>管理員版｜阿晢在淡水</title>
+<style>body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;background:#f4f8fa;color:#17303f}main{max-width:900px;margin:auto;padding:20px}input,textarea,select{width:100%;padding:10px;margin:4px 0 12px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box}button{background:#0b7fab;color:#fff;border:0;padding:11px 20px;border-radius:10px;cursor:pointer;margin:4px}.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 10px #0001}label{font-weight:700;font-size:.9rem}</style></head>
+<body><main><h1>管理員版</h1><p><a href="/" target="_blank">預覽顧客版</a></p>
+<div class="card" id="loginBox"><label>管理員密碼</label><input type="password" id="pw"><button onclick="login()">登入</button><span id="loginMsg"></span></div>
+<div id="panel" style="display:none">
+<div class="card"><h2>貼短網址，自動填好新物件</h2><input id="importUrl" placeholder="貼永慶短網址 https://x.ychouse.tw/..."><button onclick="importListing()">自動匯入</button><span id="importMsg"></span></div>
+<div class="card"><h2>網站資料（全部可改）</h2><div id="fields"></div>
+<label>服務範圍（逗號分隔）</label><input id="f_areas">
+<label>熟悉社區（一行一個，格式：名稱|說明）</label><textarea id="f_communities" rows="5"></textarea>
+<label>Facebook 網址</label><input id="f_fb"><label>Instagram 網址</label><input id="f_ig"><label>Threads 網址</label><input id="f_th">
+<button onclick="save()">儲存全部</button><span id="saveMsg"></span></div>
+<div class="card"><h2>物件管理</h2><div id="listingForms"></div><button onclick="addListing()">＋ 新增物件</button><button onclick="save()">儲存全部</button></div>
+<div class="card"><h2>備份</h2><button onclick="exportJson()">下載備份 JSON</button><input type="file" id="importFile" accept=".json"><button onclick="importJson()">還原備份</button></div>
+</div></main>
+<script>
+let S;const $=id=>document.getElementById(id);
+const FIELDS=[['brand','品牌'],['name','姓名'],['store','加盟店'],['brokerage','經紀業'],['broker','經紀人揭露'],['salesperson','營業員揭露'],['phone','電話/LINE'],['heroTitle','首頁標題'],['heroSub','首頁副標'],['sellTitle','賣房入口標題'],['sellText','賣房入口文案']];
+async function login(){const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});
+if(r.ok){loginBox.style.display='none';panel.style.display='block';load()}else loginMsg.textContent='密碼錯誤'}
+fetch('/api/me').then(r=>r.json()).then(m=>{if(m.admin){loginBox.style.display='none';panel.style.display='block';load()}});
+async function load(){S=await(await fetch('/api/site')).json();
+fields.innerHTML=FIELDS.map(([k,n])=>`<label>${n}</label><input id="f_${k}" value="${(S[k]||'').replace(/"/g,'&quot;')}">`).join('');
+$('f_areas').value=S.areas.join(',');$('f_communities').value=S.communities.map(c=>c.name+'|'+c.note).join('\n');
+$('f_fb').value=S.social.facebook;$('f_ig').value=S.social.instagram;$('f_th').value=S.social.threads;drawListings()}
+function drawListings(){listingForms.innerHTML=S.listings.map((l,i)=>`<div class="card"><b>${l.title||'新物件'}</b>（${l.status}）
+<label>標題</label><input value="${l.title||''}" onchange="S.listings[${i}].title=this.value">
+<label>總價（萬）</label><input type="number" value="${l.price||''}" onchange="S.listings[${i}].price=+this.value">
+<label>坪數</label><input type="number" step="0.001" value="${l.area||''}" onchange="S.listings[${i}].area=+this.value">
+<label>格局</label><input value="${l.layout||''}" onchange="S.listings[${i}].layout=this.value">
+<label>路段</label><input value="${l.road||''}" onchange="S.listings[${i}].road=this.value">
+<label>樓層</label><input value="${l.floor||''}" onchange="S.listings[${i}].floor=this.value">
+<label>照片網址</label><input value="${l.photo||''}" onchange="S.listings[${i}].photo=this.value">
+<label>特色備註</label><textarea onchange="S.listings[${i}].note=this.value">${l.note||''}</textarea>
+<label>狀態</label><select onchange="S.listings[${i}].status=this.value">${['上架中','草稿','已售出','已下架'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select>
+<button onclick="if(confirm('刪除這間？')){S.listings.splice(${i},1);drawListings()}">刪除</button></div>`).join('')}
+function addListing(){S.listings.unshift({id:'l'+Date.now(),title:'',price:'',area:'',layout:'',road:'',floor:'',photo:'',note:'',status:'草稿'});drawListings()}
+async function importListing(){importMsg.textContent='抓取中…';
+const r=await fetch('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:$('importUrl').value.trim()})});
+const d=await r.json();if(!r.ok){importMsg.textContent='匯入失敗：'+d.error+'，可手動新增';return}
+d.id='l'+Date.now();S.listings.unshift(d);drawListings();importMsg.textContent='已填好草稿：'+d.title+'，確認後改「上架中」再按儲存'}
+function collect(){FIELDS.forEach(([k])=>S[k]=$('f_'+k).value);S.areas=$('f_areas').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+S.communities=$('f_communities').value.split('\n').filter(Boolean).map(l=>{const[a,b]=l.split('|');return{name:a.trim(),note:(b||'').trim()}});
+S.social={facebook:$('f_fb').value,instagram:$('f_ig').value,threads:$('f_th').value}}
+async function save(){collect();const r=await fetch('/api/site',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
+saveMsg.textContent=r.ok?'已儲存，顧客版即時更新':'儲存失敗，請重新登入'}
+function exportJson(){collect();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='阿晢網站備份.json';a.click()}
+async function importJson(){const f=$('importFile').files[0];if(!f)return alert('先選備份檔');S=JSON.parse(await f.text());await save();load()}
+</script></body></html>
