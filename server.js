@@ -43,6 +43,15 @@ async function importListing(url) {
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   try {
+    if (u.pathname === '/api/views' && req.method === 'GET') {
+      const vf = path.join(__dirname, 'views.json');
+      let v = { date: '', count: 0 };
+      try { v = JSON.parse(fs.readFileSync(vf, 'utf8')); } catch {}
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+      if (v.date !== today) v = { date: today, count: 0 };
+      v.count++; try { fs.writeFileSync(vf, JSON.stringify(v)); } catch {}
+      return send(res, 200, JSON.stringify(v));
+    }
     if (u.pathname === '/api/site' && req.method === 'GET') return send(res, 200, JSON.stringify(readData()));
     if (u.pathname === '/api/login' && req.method === 'POST') {
       const b = await body(req);
