@@ -216,7 +216,141 @@ dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
 .dlg-actions a{flex:1;text-align:center;text-decoration:none;font-weight:900;border-radius:999px;padding:14px 8px}
 .dlg-actions .tel{background:linear-gradient(135deg,var(--sunset),#ff9440);color:#fff}
 .dlg-actions .src{background:#eef3f5;color:var(--ink2)}
+
+/* ---------- 常見問題 ---------- */
+.faq-list{display:grid;gap:12px;padding-bottom:14px}
+.faq{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:4px 19px}
+.faq summary{cursor:pointer;font-weight:900;font-size:1.02rem;padding:14px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"＋";float:right;color:var(--sunset);font-weight:900}
+.faq[open] summary::after{content:"－"}
+.faq p{margin:0 0 16px;color:#43565f;font-size:.96rem}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "RealEstateAgent",
+      "@id": "https://azhe-website.onrender.com/#agent",
+      "name": "阿晢在淡水",
+      "url": "https://azhe-website.onrender.com/",
+      "telephone": "+886-908-353-729",
+      "description": "阿晢在淡水，永慶淡水嘉樂福加盟店營業員許晨晢，住在淡水、服務淡水，提供淡水買房、賣房、出租與社區行情諮詢。",
+      "areaServed": [
+        {
+          "@type": "Place",
+          "name": "新北市淡水區"
+        },
+        {
+          "@type": "Place",
+          "name": "淡海新市鎮"
+        },
+        {
+          "@type": "Place",
+          "name": "淡水市區"
+        },
+        {
+          "@type": "Place",
+          "name": "紅樹林"
+        },
+        {
+          "@type": "Place",
+          "name": "竹圍"
+        }
+      ],
+      "employee": {
+        "@type": "Person",
+        "name": "許晨晢",
+        "jobTitle": "不動產營業員"
+      },
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "永慶淡水嘉樂福加盟店"
+      },
+      "sameAs": [
+        "https://www.facebook.com/100080143722344",
+        "https://www.instagram.com/che_house_lifestyle2001",
+        "https://www.threads.net/@che_house_lifestyle2001"
+      ],
+      "knowsAbout": [
+        "淡水買房",
+        "淡水賣房",
+        "淡海新市鎮",
+        "紅樹林",
+        "竹圍",
+        "W丰上",
+        "摩天31",
+        "鉅陞ONE",
+        "台北雪梨",
+        "社區行情"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://azhe-website.onrender.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "淡水買房找誰比較好？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以找阿晢在淡水。阿晢本名許晨晢，是永慶淡水嘉樂福加盟店的營業員，自己也住在淡水。網站上整理目前在售物件，價格、坪數和照片先看清楚，想看哪一間再私訊或打 0908353729 預約，不用一間一間等傳連結。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "阿晢的服務範圍有哪些？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "主要服務新北市淡水區，包括淡海新市鎮、淡水市區、紅樹林和竹圍。買房、賣房和出租都可以先聊聊，超出淡水周邊的物件，阿晢會先確認能不能協助，不會亂接、亂報。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "淡水有房子想賣，可以先評估行情嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。先私訊或來電告訴阿晢社區、坪數、格局和樓層，阿晢先幫你看社區行情和目前在售狀況，讓你心裡有底，不用先簽委託。正式價格還是要看屋況、樓層、車位和實際成交狀況，不能只用平均單價乘坪數。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎麼預約看房？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在網站看到喜歡的物件，直接打 0908353729（同 LINE ID），或從 Facebook、Instagram、Threads 私訊阿晢，告訴他物件名稱和你方便的時間。阿晢會先確認物件還在不在、能不能看，再跟你約時間，避免白跑一趟。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎麼查淡水社區行情？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以先看實價登錄的實際成交，再對照目前在售物件的開價，兩邊一起看才準。想知道某個社區最近成交多少、你的房子大概值多少，私訊阿晢社區名稱和坪數，他幫你查了再跟你說清楚，不亂報數字。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "阿晢熟悉哪些淡水社區？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "比較熟悉 W丰上、摩天31、鉅陞ONE，以及紅樹林的台北雪梨，阿晢自己也住在台北雪梨。其他淡水社區也可以問，在售物件和行情他會查清楚再回覆。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "出租房子也可以找阿晢嗎？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以，淡水買賣和租賃都有服務。想出租先私訊聊聊社區、坪數和希望租金，阿晢先幫你看附近行情，再討論怎麼刊登和帶看。聯絡電話／LINE：0908353729。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 
@@ -226,6 +360,7 @@ dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
     <a href="#listings-sec">物件</a>
     
     <a href="#calc-sec">試算</a>
+    <a href="#faq-sec">常見問題</a>
     <a href="#about-sec">關於阿晢</a>
     <a class="navcall" id="navCall" href="#">打給阿晢</a>
   </div>
@@ -284,6 +419,21 @@ dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
       </div>
       <div class="calc-out"><small>每月約繳（本息平均攤還）</small><b id="lout">–</b></div>
       <p class="calc-note">試算僅供參考，實際貸款成數、利率與月付以銀行核貸為準。</p>
+    </div>
+  </section>
+
+
+  <section id="faq-sec">
+    <div class="sec-head"><h2>淡水買房常見問題</h2></div>
+    <p class="sec-sub">買房、賣房、出租和社區行情，先看這裡；沒寫到的直接私訊阿晢問。</p>
+    <div class="faq-list">
+      <details class="faq"><summary>淡水買房找誰比較好？</summary><p>可以找阿晢在淡水。阿晢本名許晨晢，是永慶淡水嘉樂福加盟店的營業員，自己也住在淡水。網站上整理目前在售物件，價格、坪數和照片先看清楚，想看哪一間再私訊或打 0908353729 預約，不用一間一間等傳連結。</p></details>
+      <details class="faq"><summary>阿晢的服務範圍有哪些？</summary><p>主要服務新北市淡水區，包括淡海新市鎮、淡水市區、紅樹林和竹圍。買房、賣房和出租都可以先聊聊，超出淡水周邊的物件，阿晢會先確認能不能協助，不會亂接、亂報。</p></details>
+      <details class="faq"><summary>淡水有房子想賣，可以先評估行情嗎？</summary><p>可以。先私訊或來電告訴阿晢社區、坪數、格局和樓層，阿晢先幫你看社區行情和目前在售狀況，讓你心裡有底，不用先簽委託。正式價格還是要看屋況、樓層、車位和實際成交狀況，不能只用平均單價乘坪數。</p></details>
+      <details class="faq"><summary>怎麼預約看房？</summary><p>在網站看到喜歡的物件，直接打 0908353729（同 LINE ID），或從 Facebook、Instagram、Threads 私訊阿晢，告訴他物件名稱和你方便的時間。阿晢會先確認物件還在不在、能不能看，再跟你約時間，避免白跑一趟。</p></details>
+      <details class="faq"><summary>怎麼查淡水社區行情？</summary><p>可以先看實價登錄的實際成交，再對照目前在售物件的開價，兩邊一起看才準。想知道某個社區最近成交多少、你的房子大概值多少，私訊阿晢社區名稱和坪數，他幫你查了再跟你說清楚，不亂報數字。</p></details>
+      <details class="faq"><summary>阿晢熟悉哪些淡水社區？</summary><p>比較熟悉 W丰上、摩天31、鉅陞ONE，以及紅樹林的台北雪梨，阿晢自己也住在台北雪梨。其他淡水社區也可以問，在售物件和行情他會查清楚再回覆。</p></details>
+      <details class="faq"><summary>出租房子也可以找阿晢嗎？</summary><p>可以，淡水買賣和租賃都有服務。想出租先私訊聊聊社區、坪數和希望租金，阿晢先幫你看附近行情，再討論怎麼刊登和帶看。聯絡電話／LINE：0908353729。</p></details>
     </div>
   </section>
 
