@@ -1,28 +1,469 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>阿晢在淡水｜淡水買房賣房找阿晢</title><meta name="description" content="阿晢在淡水，永慶淡水嘉樂福加盟店，服務淡海新市鎮、淡水市區、紅樹林、竹圍。買房、賣房、出租，社區行情私訊詢問，電話0908353729。">
-<style>body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;color:#17303f;background:#f4f8fa}header{background:linear-gradient(160deg,#7ec8e3,#dff3fb);padding:56px 20px 40px;text-align:center}h1{font-size:2.2rem;margin:.2em}section{max-width:1000px;margin:auto;padding:28px 18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0001;cursor:pointer}.card img{width:100%;height:180px;object-fit:cover}.card div{padding:14px}.price{color:#d35400;font-size:1.4rem;font-weight:700}.chip{display:inline-block;background:#e3f2f8;border-radius:999px;padding:6px 14px;margin:4px}input,select{padding:10px;border:1px solid #bbb;border-radius:8px;margin:4px}button{background:#0b7fab;color:#fff;border:0;padding:12px 22px;border-radius:10px;font-size:1rem;cursor:pointer}footer{background:#17303f;color:#cfe3ec;padding:28px 18px;text-align:center;font-size:.9rem;line-height:1.8}.callbar{position:fixed;bottom:0;left:0;right:0;background:#0b7fab;color:#fff;text-align:center;padding:14px;font-size:1.1rem;text-decoration:none}dialog{border:0;border-radius:16px;max-width:560px;width:92%}dialog img{width:100%;border-radius:10px}</style></head>
-<body><header><div id="brand"></div><h1 id="heroTitle"></h1><p id="heroSub"></p><div id="areas"></div></header>
-<section><h2>在售物件</h2><input id="q" placeholder="搜尋物件、路段"><select id="rooms"><option value="">全部房數</option><option>1房</option><option>2房</option><option>3房</option></select><div class="grid" id="listings"></div></section>
-<section><h2>房貸月付試算</h2>總價<input id="lp" type="number" value="1300">萬 自備<input id="ld" type="number" value="260">萬 年期<input id="ly" type="number" value="30">年 利率<input id="lr" type="number" step="0.01" value="2.2">% <button onclick="calc()">試算</button> <b id="lout"></b></section>
-<section><h2>熟悉社區</h2><div class="grid" id="communities"></div><p>社區行情不亂報數字，想知道最近成交多少，私訊阿晢幫你查。</p></section>
-<section><h2 id="sellTitle"></h2><p id="sellText"></p><p id="social"></p></section>
-<footer id="foot"></footer><a class="callbar" id="callbar"></a>
-<dialog id="dlg"><div id="dlgBody"></div><button onclick="dlg.close()">關閉</button></dialog>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>阿晢在淡水｜淡水買房賣房找阿晢</title>
+<meta name="description" content="阿晢在淡水，永慶淡水嘉樂福加盟店，服務淡海新市鎮、淡水市區、紅樹林、竹圍。買房、賣房、出租，社區行情私訊詢問，電話0908353729。">
+<meta property="og:title" content="阿晢在淡水｜淡水買房賣房找阿晢">
+<meta property="og:description" content="住在淡水，服務淡水。社區行情、物件狀況都跟你說清楚。電話／LINE：0908353729">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d2b3e">
+<style>
+:root{
+  --ink:#0d2b3e; --ink2:#143d55; --river:#0e7c86; --sunset:#ff7a2f; --sunset2:#ffb347;
+  --cream:#fff8ef; --paper:#fffdf9; --muted:#6b7d88; --line:#eadfce;
+  --shadow:0 10px 30px rgba(13,43,62,.13); --shadow-sm:0 4px 16px rgba(13,43,62,.09);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--cream);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));line-height:1.55}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* ---------- 導覽列 ---------- */
+nav{position:sticky;top:0;z-index:50;background:rgba(13,43,62,.92);backdrop-filter:blur(10px);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.05rem;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.logo img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--sunset2)}
+.logo em{font-style:normal;color:var(--sunset2)}
+.navlinks{margin-left:auto;display:flex;gap:4px}
+.navlinks a{color:#dcebf2;text-decoration:none;font-size:.92rem;padding:8px 10px;border-radius:999px;white-space:nowrap}
+.navlinks a:active,.navlinks a:hover{background:rgba(255,255,255,.14);color:#fff}
+.navcall{background:var(--sunset);color:#fff!important;font-weight:700}
+@media(max-width:640px){.navlinks a{padding:8px 8px;font-size:.9rem}.navlinks a:nth-child(2),.navlinks a:nth-child(3){display:none}.logo{font-size:.98rem}}
+
+/* ---------- 主視覺 ---------- */
+header{position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(560px 300px at 88% -10%,rgba(255,122,47,.55),transparent 62%),
+    radial-gradient(480px 320px at -10% 110%,rgba(14,124,134,.65),transparent 60%),
+    linear-gradient(155deg,#0a2436 0%,#0d3a52 55%,#0e5a66 100%)}
+header .wrap{position:relative;z-index:2;display:flex;align-items:center;gap:28px;padding:38px 16px 64px}
+.hero-text{flex:1;min-width:0}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 13px;font-size:.85rem;color:#ffe3c2}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--sunset2);display:inline-block}
+h1{margin:16px 0 12px;font-size:clamp(2rem,8.5vw,3.4rem);line-height:1.18;font-weight:900;letter-spacing:.01em}
+h1 .hl{color:var(--sunset2);position:relative;white-space:nowrap}
+.hero-sub{margin:0;color:#d7e8ef;font-size:1.02rem;max-width:34em}
+.areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.areas span{border:1px solid rgba(255,255,255,.35);color:#eaf4f8;border-radius:999px;padding:5px 13px;font-size:.88rem;background:rgba(255,255,255,.07)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+  text-decoration:none;font-weight:800;border-radius:999px;padding:13px 24px;font-size:1rem;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn-sunset{background:linear-gradient(135deg,var(--sunset),#ff9440);color:#fff;box-shadow:0 8px 22px rgba(255,122,47,.45)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.hero-card{flex:0 0 auto;text-align:center;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);
+  border-radius:24px;padding:20px 22px 16px;backdrop-filter:blur(6px)}
+.hero-card img{width:148px;height:148px;border-radius:50%;object-fit:cover;object-position:top;margin:0 auto;
+  border:4px solid rgba(255,179,71,.85);box-shadow:0 12px 28px rgba(0,0,0,.35);background:#fff}
+.hero-card .who{margin-top:12px;font-weight:900;font-size:1.15rem}
+.hero-card .role{color:#cfe3ec;font-size:.86rem;margin-top:2px}
+.hero-card .tag{display:inline-block;margin-top:10px;background:var(--sunset);color:#fff;font-size:.8rem;
+  font-weight:700;border-radius:999px;padding:3px 12px}
+.wave{position:absolute;left:0;right:0;bottom:-1px;z-index:1;width:100%;height:44px}
+@media(max-width:640px){
+  header .wrap{flex-direction:column-reverse;text-align:center;padding:30px 16px 58px;gap:20px}
+  .hero-sub{margin:0 auto}.areas,.hero-cta{justify-content:center}
+  .hero-card{padding:16px 30px 13px}.hero-card img{width:118px;height:118px}
+}
+
+/* ---------- 數字條 ---------- */
+.stats{margin-top:-34px;position:relative;z-index:3}
+.stats .box{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  display:grid;grid-template-columns:repeat(3,1fr);padding:16px 8px;text-align:center}
+.stats b{display:block;font-size:1.45rem;color:var(--ink);line-height:1.2}
+.stats b em{font-style:normal;color:var(--sunset)}
+.stats small{color:var(--muted);font-size:.82rem}
+.stats .cell+.cell{border-left:1px dashed var(--line)}
+
+/* ---------- 區塊 ---------- */
+section{padding:40px 0 6px;scroll-margin-top:66px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.sec-head h2{margin:0;font-size:1.55rem;font-weight:900}
+.sec-head h2::before{content:"";display:inline-block;width:9px;height:22px;border-radius:4px;
+  background:linear-gradient(180deg,var(--sunset2),var(--sunset));margin-right:10px;vertical-align:-3px}
+.sec-head .count{color:var(--muted);font-size:.9rem}
+.sec-sub{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+
+/* ---------- 搜尋工具列 ---------- */
+.toolbar{position:sticky;top:56px;z-index:40;background:rgba(255,248,239,.94);backdrop-filter:blur(8px);
+  padding:12px 0 10px;margin:0 -4px}
+.search{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--line);
+  border-radius:999px;padding:0 16px;box-shadow:var(--shadow-sm)}
+.search svg{flex:0 0 auto}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:1rem;padding:13px 0;color:var(--ink);font-family:inherit}
+.chips{display:flex;gap:8px;margin-top:11px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;
+  padding:8px 18px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:var(--shadow-sm)}
+
+/* ---------- 物件卡片 ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:14px;padding:8px 0 14px}
+.card{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden;box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .16s,box-shadow .16s;text-align:left;width:100%;padding:0;font-family:inherit;color:inherit}
+.card:active{transform:scale(.985)}
+.card .ph{flex:0 0 38%;max-width:210px;position:relative;background:linear-gradient(140deg,#dcebf2,#f6e3cd)}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .ph .nophoto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:var(--river);font-weight:800;font-size:.9rem;text-align:center;padding:10px}
+.card .bd{flex:1;min-width:0;padding:13px 15px 12px;display:flex;flex-direction:column}
+.card h3{margin:0;font-size:1rem;font-weight:800;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{display:block;margin-top:6px;color:var(--sunset);font-weight:900;font-size:1.42rem;line-height:1.15}
+.price small{font-size:.85rem;font-weight:800;margin-left:2px}
+.price .unit{color:var(--muted);font-size:.8rem;font-weight:600;margin-left:8px}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.meta span{background:#f3ece0;color:#5c4a33;border-radius:7px;padding:2px 8px;font-size:.8rem;font-weight:600}
+.road{margin-top:auto;padding-top:8px;color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r);padding:34px 20px;text-align:center;color:var(--muted)}
+@media(min-width:760px){
+  .grid{grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{flex-direction:column}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .card .ph{flex:none;max-width:none;aspect-ratio:4/3}
+  .card .bd{padding:15px 17px 14px}
+}
+
+/* ---------- 社區 ---------- */
+.comm-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding-bottom:14px}
+.comm{border-radius:var(--r);padding:19px 17px;color:#fff;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.comm::after{content:"";position:absolute;right:-26px;bottom:-38px;width:110px;height:110px;border-radius:50%;
+  background:rgba(255,255,255,.14)}
+.comm h3{margin:0 0 6px;font-size:1.18rem;font-weight:900;position:relative;z-index:1}
+.comm p{margin:0;font-size:.88rem;color:rgba(255,255,255,.88);position:relative;z-index:1}
+.comm:nth-child(4n+1){background:linear-gradient(140deg,#0d3a52,#0e7c86)}
+.comm:nth-child(4n+2){background:linear-gradient(140deg,#c7501f,#ff7a2f)}
+.comm:nth-child(4n+3){background:linear-gradient(140deg,#14586b,#1b9aaa)}
+.comm:nth-child(4n+4){background:linear-gradient(140deg,#7a3b2e,#d97b4f)}
+@media(min-width:760px){.comm-grid{grid-template-columns:repeat(4,1fr)}}
+
+/* ---------- 試算 ---------- */
+.calc{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);
+  padding:20px;margin-bottom:14px}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;font-size:.85rem;font-weight:700;color:var(--ink2);margin-bottom:6px}
+.field .in{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:0 13px}
+.field .in:focus-within{border-color:var(--river)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:1.05rem;padding:12px 0;color:var(--ink);font-family:inherit;font-weight:700}
+.field .suffix{color:var(--muted);font-size:.88rem}
+.calc-out{margin-top:16px;background:linear-gradient(135deg,#0d2b3e,#0e5a66);color:#fff;border-radius:16px;
+  padding:16px 19px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.calc-out small{color:#bcd6e0}
+.calc-out b{font-size:1.55rem;font-weight:900;color:var(--sunset2);white-space:nowrap}
+.calc-note{color:var(--muted);font-size:.82rem;margin:11px 2px 0}
+
+/* ---------- 關於阿晢 ---------- */
+.about{background:linear-gradient(150deg,#0a2436,#0e5a66);border-radius:26px;color:#fff;
+  padding:28px 24px;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.about::before{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,122,47,.5),transparent 68%)}
+.about .row{position:relative;display:flex;gap:20px;align-items:center}
+.about img{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:top;flex:0 0 auto;
+  border:3.5px solid var(--sunset2);background:#fff}
+.about h2{margin:0 0 6px;font-size:1.5rem;font-weight:900}
+.about p{margin:0;color:#d7e8ef;font-size:.97rem}
+.about .sell{position:relative;margin-top:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);
+  border-radius:16px;padding:17px 19px}
+.about .sell h3{margin:0 0 5px;font-size:1.12rem}
+.about .sell p{font-size:.94rem}
+.social{position:relative;display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.social a{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);text-decoration:none;
+  font-weight:800;border-radius:999px;padding:11px 20px;font-size:.95rem;transition:transform .15s}
+.social a:active{transform:scale(.96)}
+.social a.call{background:linear-gradient(135deg,var(--sunset),#ff9440);color:#fff}
+@media(max-width:560px){.about .row{flex-direction:column;text-align:center}.about img{width:92px;height:92px}.social{justify-content:center}}
+
+/* ---------- 頁尾 / 底部聯絡列 ---------- */
+footer{background:var(--ink);color:#b9cfdb;text-align:center;padding:30px 18px 34px;font-size:.88rem;line-height:1.9;margin-top:34px}
+footer b{color:#fff;font-size:1rem}
+.callbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,253,249,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.callbar a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  font-weight:900;border-radius:999px;padding:14px 10px;font-size:1.02rem;transition:transform .15s}
+.callbar a:active{transform:scale(.97)}
+.callbar .tel{background:linear-gradient(135deg,var(--sunset),#ff9440);color:#fff;box-shadow:0 8px 20px rgba(255,122,47,.4)}
+.callbar .msg{background:var(--ink);color:#fff}
+
+/* ---------- 物件詳情 ---------- */
+dialog{border:0;border-radius:24px;max-width:600px;width:calc(100% - 28px);padding:0;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:calc(100dvh - 40px)}
+dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
+.dlg-scroll{overflow-y:auto;max-height:calc(100dvh - 40px)}
+.dlg-ph{position:relative;background:#dcebf2;aspect-ratio:4/3}
+.dlg-ph img{width:100%;height:100%;object-fit:cover}
+.dlg-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(13,43,62,.72);color:#fff;font-size:1.05rem;line-height:1}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:11px 16px 2px;scrollbar-width:none}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs img{width:72px;height:54px;object-fit:cover;border-radius:10px;cursor:pointer;flex:0 0 auto;border:2.5px solid transparent}
+.thumbs img.on{border-color:var(--sunset)}
+.dlg-bd{padding:15px 20px 22px}
+.dlg-bd h2{margin:0;font-size:1.28rem;font-weight:900;line-height:1.4}
+.dlg-bd .note{color:#43565f;margin:13px 0 0;white-space:pre-wrap;word-break:break-word}
+.dlg-legal{margin-top:17px;background:#f7f1e6;border-radius:13px;padding:13px 15px;font-size:.85rem;color:#6a5c48;line-height:1.85}
+.dlg-actions{display:flex;gap:10px;margin-top:17px}
+.dlg-actions a{flex:1;text-align:center;text-decoration:none;font-weight:900;border-radius:999px;padding:14px 8px}
+.dlg-actions .tel{background:linear-gradient(135deg,var(--sunset),#ff9440);color:#fff}
+.dlg-actions .src{background:#eef3f5;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><img src="/azhe.jpg" alt="阿晢"><span>阿晢<em>在淡水</em></span></a>
+  <div class="navlinks">
+    <a href="#listings-sec">物件</a>
+    <a href="#comm-sec">社區</a>
+    <a href="#calc-sec">試算</a>
+    <a href="#about-sec">關於阿晢</a>
+    <a class="navcall" id="navCall" href="#">打給阿晢</a>
+  </div>
+</div></nav>
+
+<header id="top"><div class="wrap">
+  <div class="hero-text">
+    <span class="eyebrow"><i></i><span id="eyebrow"></span></span>
+    <h1 id="heroTitle"></h1>
+    <p class="hero-sub" id="heroSub"></p>
+    <div class="areas" id="areas"></div>
+    <div class="hero-cta">
+      <a class="btn btn-sunset" href="#listings-sec">看在售物件 ↓</a>
+      <a class="btn btn-ghost" id="heroCall" href="#">直接打給阿晢</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <img src="/azhe.jpg" alt="阿晢本人照片">
+    <div class="who" id="heroName"></div>
+    <div class="role" id="heroRole"></div>
+    <span class="tag">住在淡水 · 服務淡水</span>
+  </div>
+</div>
+<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,38 C240,8 480,58 720,34 C960,10 1200,50 1440,26 L1440,60 L0,60 Z" fill="#fff8ef"/></svg>
+</header>
+
+<div class="wrap stats"><div class="box">
+  <div class="cell"><b><em id="statListings">–</em> 間</b><small>目前在售物件</small></div>
+  <div class="cell"><b><em id="statAreas">–</em> 區</b><small>主要服務範圍</small></div>
+  <div class="cell"><b><em id="statComm">–</em> 個</b><small>熟悉社區</small></div>
+</div></div>
+
+<main class="wrap">
+  <section id="listings-sec">
+    <div class="sec-head"><h2>在售物件</h2><span class="count" id="listCount"></span></div>
+    <p class="sec-sub">點物件看照片與詳細資料。價格、坪數以物件頁為準，有問題直接問阿晢。</p>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6b7d88" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="搜尋物件、社區、路段…" autocomplete="off">
+      </div>
+      <div class="chips" id="roomChips"></div>
+    </div>
+    <div class="grid" id="listings"></div>
+  </section>
+
+  <section id="comm-sec">
+    <div class="sec-head"><h2>熟悉社區</h2></div>
+    <p class="sec-sub">社區行情不亂報數字，想知道最近成交多少，私訊阿晢幫你查。</p>
+    <div class="comm-grid" id="communities"></div>
+  </section>
+
+  <section id="calc-sec">
+    <div class="sec-head"><h2>房貸月付試算</h2></div>
+    <p class="sec-sub">先抓個大概，每月要準備多少，心裡有底再看房。</p>
+    <div class="calc">
+      <div class="calc-grid">
+        <div class="field"><label for="lp">房屋總價</label><div class="in"><input id="lp" type="number" inputmode="decimal" value="1300"><span class="suffix">萬</span></div></div>
+        <div class="field"><label for="ld">自備款</label><div class="in"><input id="ld" type="number" inputmode="decimal" value="260"><span class="suffix">萬</span></div></div>
+        <div class="field"><label for="ly">貸款年期</label><div class="in"><input id="ly" type="number" inputmode="numeric" value="30"><span class="suffix">年</span></div></div>
+        <div class="field"><label for="lr">年利率</label><div class="in"><input id="lr" type="number" inputmode="decimal" step="0.01" value="2.2"><span class="suffix">%</span></div></div>
+      </div>
+      <div class="calc-out"><small>每月約繳（本息平均攤還）</small><b id="lout">–</b></div>
+      <p class="calc-note">試算僅供參考，實際貸款成數、利率與月付以銀行核貸為準。</p>
+    </div>
+  </section>
+
+  <section id="about-sec">
+    <div class="about">
+      <div class="row">
+        <img src="/azhe.jpg" alt="阿晢本人照片">
+        <div>
+          <h2 id="aboutTitle"></h2>
+          <p id="aboutText"></p>
+        </div>
+      </div>
+      <div class="sell">
+        <h3 id="sellTitle"></h3>
+        <p id="sellText"></p>
+      </div>
+      <div class="social" id="social"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="foot"></footer>
+
+<div class="callbar">
+  <a class="tel" id="callTel" href="#">📞 打給阿晢</a>
+  <a class="msg" id="callMsg" href="#" target="_blank" rel="noopener">私訊詢問</a>
+</div>
+
+<dialog id="dlg"><div class="dlg-scroll" id="dlgBody"></div></dialog>
+
 <script>
-let S;const $=id=>document.getElementById(id);
-fetch('/api/site').then(r=>r.json()).then(s=>{S=s;render()});
-function render(){brand.textContent=S.brand+'｜'+S.name;heroTitle.textContent=S.heroTitle;heroSub.textContent=S.heroSub;
-areas.innerHTML=S.areas.map(a=>`<span class="chip">${a}</span>`).join('');
-communities.innerHTML=S.communities.map(c=>`<div class="card"><div><h3>${c.name}</h3><p>${c.note}</p></div></div>`).join('');
-sellTitle.textContent=S.sellTitle;sellText.textContent=S.sellText;
-social.innerHTML=['facebook','instagram','threads'].map(k=>S.social[k]?`<a href="${S.social[k]}" target="_blank">${k}</a>`:'').join(' ');
-foot.innerHTML=`${S.brokerage}｜${S.store}<br>${S.broker}<br>${S.salesperson}<br>電話／LINE：${S.phone}`;
-callbar.href='tel:'+S.phone;callbar.textContent='打給阿晢 '+S.phone;draw()}
-function draw(){const q=$('q').value,r=$('rooms').value;
-listings.innerHTML=S.listings.filter(l=>l.status==='上架中'&&(!q||(l.title+l.road).includes(q))&&(!r||l.layout.includes(r)))
-.map(l=>`<div class="card" onclick="show('${l.id}')">${l.photo?`<img src="${l.photo}">`:''}<div><h3>${l.title}</h3><div class="price">${l.price} 萬</div><p>${l.area} 坪｜${l.layout}｜${l.road} ${l.floor||''}</p></div></div>`).join('')||'<p>目前沒有符合的物件，私訊阿晢幫你找。</p>'}
-$('q').oninput=draw;$('rooms').onchange=draw;
-function show(id){const l=S.listings.find(x=>x.id===id);const unit=l.area?(l.price/l.area).toFixed(1):'-';
-dlgBody.innerHTML=`${l.photo?`<img src="${l.photo}">`:''}<h2>${l.title}</h2><div class="price">${l.price} 萬（約 ${unit} 萬/坪）</div><p>${l.area} 坪｜${l.layout}｜${l.road} ${l.floor||''}</p><p>${l.note||''}</p><p>${S.brokerage}<br>${S.broker}<br>${S.salesperson}<br>電話／LINE：${S.phone}</p>`;dlg.showModal()}
-function calc(){const p=(lp.value-ld.value)*10000,r=lr.value/100/12,n=ly.value*12;const m=p*r/(1-Math.pow(1+r,-n));lout.textContent='每月約 '+Math.round(m).toLocaleString()+' 元'}
-</script></body></html>
+let S, roomFilter = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+fetch('/api/site').then(r => r.json()).then(s => { S = s; render(); })
+  .catch(() => { $('listings').innerHTML = '<div class="empty">資料載入失敗，請重新整理，或直接打給阿晢詢問。</div>'; });
+
+function render(){
+  document.title = S.brand + '｜淡水買房賣房找阿晢';
+  $('eyebrow').textContent = S.brand + ' · ' + S.store;
+  // 主標題在逗號處斷行，避免「聊聊」自己一行；後半句上色
+  const parts = String(S.heroTitle || '').split(/[，,]/).filter(Boolean);
+  $('heroTitle').innerHTML = parts.length > 1
+    ? esc(parts[0]) + '，<br><span class="hl">' + esc(parts.slice(1).join('，')) + '</span>'
+    : esc(S.heroTitle);
+  $('heroSub').textContent = S.heroSub;
+  $('areas').innerHTML = (S.areas || []).map(a => '<span>' + esc(a) + '</span>').join('');
+  $('heroName').textContent = S.name;
+  $('heroRole').textContent = S.store;
+  $('heroCall').href = 'tel:' + S.phone;
+  $('navCall').href = 'tel:' + S.phone;
+
+  const live = (S.listings || []).filter(l => l.status === '上架中');
+  $('statListings').textContent = live.length;
+  $('statAreas').textContent = (S.areas || []).length;
+  $('statComm').textContent = (S.communities || []).length;
+
+  $('communities').innerHTML = (S.communities || []).map(c =>
+    '<div class="comm"><h3>' + esc(c.name) + '</h3><p>' + esc(c.note) + '</p></div>').join('');
+
+  $('aboutTitle').textContent = '我是阿晢，' + S.name;
+  $('aboutText').textContent = S.heroSub;
+  $('sellTitle').textContent = S.sellTitle;
+  $('sellText').textContent = S.sellText;
+
+  const soc = S.social || {};
+  const socBtns = [
+    ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['threads', 'Threads']
+  ].filter(([k]) => soc[k]).map(([k, label]) =>
+    '<a href="' + esc(soc[k]) + '" target="_blank" rel="noopener">' + label + '</a>').join('');
+  $('social').innerHTML =
+    '<a class="call" href="tel:' + esc(S.phone) + '">📞 ' + esc(S.phone) + '</a>' + socBtns;
+
+  $('foot').innerHTML = '<b>' + esc(S.brand) + '</b><br>' +
+    esc(S.brokerage) + '｜' + esc(S.store) + '<br>' +
+    esc(S.broker) + '<br>' + esc(S.salesperson) + '<br>電話／LINE：' + esc(S.phone);
+
+  $('callTel').href = 'tel:' + S.phone;
+  $('callTel').textContent = '📞 打給阿晢 ' + S.phone;
+  $('callMsg').href = soc.facebook || ('tel:' + S.phone);
+
+  // 房數篩選 chips
+  const opts = [['', '全部'], ['1房', '1房'], ['2房', '2房'], ['3房', '3房'], ['4房+', '4房以上']];
+  $('roomChips').innerHTML = opts.map(([v, label]) =>
+    '<button type="button" class="chip' + (v === roomFilter ? ' on' : '') + '" data-room="' + v + '">' + label + '</button>').join('');
+  $('roomChips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    roomFilter = b.dataset.room;
+    $('roomChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+    draw();
+  });
+
+  draw();
+  calc();
+}
+
+function roomMatch(l){
+  if (!roomFilter) return true;
+  const m = String(l.layout || '').match(/(\d+)房/);
+  if (!m) return false;
+  const n = parseInt(m[1], 10);
+  return roomFilter === '4房+' ? n >= 4 : n === parseInt(roomFilter, 10);
+}
+
+function draw(){
+  if (!S) return;
+  const q = $('q').value.trim();
+  const list = (S.listings || []).filter(l =>
+    l.status === '上架中' && roomMatch(l) &&
+    (!q || (l.title + ' ' + (l.road || '') + ' ' + (l.note || '')).includes(q)));
+  $('listCount').textContent = '共 ' + list.length + ' 間';
+  $('listings').innerHTML = list.map(l => {
+    const unit = l.area ? (l.price / l.area).toFixed(1) : null;
+    const meta = [l.area ? l.area + ' 坪' : '', l.layout, l.floor].filter(Boolean)
+      .map(m => '<span>' + esc(m) + '</span>').join('');
+    return '<button type="button" class="card" data-id="' + esc(l.id) + '">' +
+      '<span class="ph">' + (l.photo
+        ? '<img src="' + esc(l.photo) + '" alt="' + esc(l.title) + '" loading="lazy" referrerpolicy="no-referrer">'
+        : '<span class="nophoto">照片待補<br>私訊阿晢看</span>') + '</span>' +
+      '<span class="bd"><h3>' + esc(l.title) + '</h3>' +
+      '<span class="price">' + esc(l.price) + '<small>萬</small>' +
+        (unit ? '<span class="unit">約 ' + unit + ' 萬/坪</span>' : '') + '</span>' +
+      '<span class="meta">' + meta + '</span>' +
+      '<span class="road">📍 ' + esc(l.road || '淡水區') + '</span></span></button>';
+  }).join('') || '<div class="empty">目前沒有符合的物件。<br>私訊阿晢，幫你找找看。</div>';
+  $('listings').querySelectorAll('.card').forEach(c => c.onclick = () => show(c.dataset.id));
+}
+$('q').addEventListener('input', draw);
+
+function show(id){
+  const l = (S.listings || []).find(x => String(x.id) === String(id));
+  if (!l) return;
+  const photos = (l.photos && l.photos.length ? l.photos : (l.photo ? [l.photo] : []));
+  const unit = l.area ? (l.price / l.area).toFixed(1) : null;
+  const meta = [l.area ? l.area + ' 坪' : '', l.layout, l.floor, l.road].filter(Boolean)
+    .map(m => '<span>' + esc(m) + '</span>').join('');
+  $('dlgBody').innerHTML =
+    (photos.length
+      ? '<div class="dlg-ph"><img id="dlgMain" src="' + esc(photos[0]) + '" alt="' + esc(l.title) + '" referrerpolicy="no-referrer">' +
+        '<button type="button" class="dlg-close" onclick="document.getElementById(\'dlg\').close()" aria-label="關閉">✕</button></div>' +
+        (photos.length > 1
+          ? '<div class="thumbs">' + photos.map((p, i) =>
+              '<img src="' + esc(p) + '" data-src="' + esc(p) + '" class="' + (i === 0 ? 'on' : '') + '" loading="lazy" referrerpolicy="no-referrer" alt="物件照片' + (i + 1) + '">').join('') + '</div>'
+          : '')
+      : '<div class="dlg-ph"><button type="button" class="dlg-close" onclick="document.getElementById(\'dlg\').close()" aria-label="關閉">✕</button></div>') +
+    '<div class="dlg-bd"><h2>' + esc(l.title) + '</h2>' +
+    '<div class="price">' + esc(l.price) + '<small>萬</small>' +
+      (unit ? '<span class="unit">約 ' + unit + ' 萬/坪</span>' : '') + '</div>' +
+    '<div class="meta">' + meta + '</div>' +
+    (l.note ? '<p class="note">' + esc(l.note) + '</p>' : '') +
+    '<div class="dlg-legal">' + esc(S.brokerage) + '｜' + esc(S.store) + '<br>' +
+      esc(S.broker) + '<br>' + esc(S.salesperson) + '<br>電話／LINE：' + esc(S.phone) + '</div>' +
+    '<div class="dlg-actions"><a class="tel" href="tel:' + esc(S.phone) + '">📞 打給阿晢</a>' +
+    (l.sourceUrl ? '<a class="src" href="' + esc(l.sourceUrl) + '" target="_blank" rel="noopener">看物件原頁</a>' : '') +
+    '</div></div>';
+  $('dlgBody').querySelectorAll('.thumbs img').forEach(t => t.onclick = () => {
+    $('dlgMain').src = t.dataset.src;
+    $('dlgBody').querySelectorAll('.thumbs img').forEach(x => x.classList.toggle('on', x === t));
+  });
+  $('dlg').showModal();
+}
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+
+function calc(){
+  const price = parseFloat($('lp').value) || 0;
+  const down = parseFloat($('ld').value) || 0;
+  const years = parseFloat($('ly').value) || 0;
+  const rate = parseFloat($('lr').value) || 0;
+  const principal = Math.max(price - down, 0) * 10000;
+  const n = years * 12, r = rate / 100 / 12;
+  if (!principal || !n) { $('lout').textContent = '–'; return; }
+  const m = r ? principal * r / (1 - Math.pow(1 + r, -n)) : principal / n;
+  $('lout').textContent = Math.round(m).toLocaleString() + ' 元／月';
+}
+['lp', 'ld', 'ly', 'lr'].forEach(id => $(id).addEventListener('input', calc));
+</script>
+</body>
+</html>
