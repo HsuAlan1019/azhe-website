@@ -223,7 +223,7 @@ dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
   <a class="logo" href="#top"><img src="/azhe.jpg" alt="阿晢"><span>阿晢<em>在淡水</em></span></a>
   <div class="navlinks">
     <a href="#listings-sec">物件</a>
-    <a href="#comm-sec">社區</a>
+    
     <a href="#calc-sec">試算</a>
     <a href="#about-sec">關於阿晢</a>
     <a class="navcall" id="navCall" href="#">打給阿晢</a>
@@ -235,8 +235,7 @@ dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
     <span class="eyebrow"><i></i><span id="eyebrow"></span></span>
     <h1 id="heroTitle"></h1>
     <p class="hero-sub" id="heroSub"></p>
-    <div class="areas" id="areas"></div>
-    <div class="hero-cta">
+        <div class="hero-cta">
       <a class="btn btn-sunset" href="#listings-sec">看在售物件 ↓</a>
       <a class="btn btn-ghost" id="heroCall" href="#">直接打給阿晢</a>
     </div>
@@ -253,8 +252,8 @@ dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
 
 <div class="wrap stats"><div class="box">
   <div class="cell"><b><em id="statListings">–</em> 間</b><small>目前在售物件</small></div>
-  <div class="cell"><b><em id="statAreas">–</em> 區</b><small>主要服務範圍</small></div>
-  <div class="cell"><b><em id="statComm">–</em> 個</b><small>熟悉社區</small></div>
+  <div class="cell"><b><em>5</em> 支</b><small>累積日常影片</small></div>
+  <div class="cell"><b><em id="statViews">–</em> 人</b><small>本日瀏覽人數</small></div>
 </div></div>
 
 <main class="wrap">
@@ -271,11 +270,6 @@ dialog::backdrop{background:rgba(10,36,54,.62);backdrop-filter:blur(3px)}
     <div class="grid" id="listings"></div>
   </section>
 
-  <section id="comm-sec">
-    <div class="sec-head"><h2>熟悉社區</h2></div>
-    <p class="sec-sub">社區行情不亂報數字，想知道最近成交多少，私訊阿晢幫你查。</p>
-    <div class="comm-grid" id="communities"></div>
-  </section>
 
   <section id="calc-sec">
     <div class="sec-head"><h2>房貸月付試算</h2></div>
@@ -337,18 +331,18 @@ function render(){
     ? esc(ht.slice(0, cut)) + '<br><span class="hl">' + esc(ht.slice(cut)) + '</span>'
     : esc(ht);
   $('heroSub').textContent = S.heroSub;
-  $('areas').innerHTML = (S.areas || []).map(a => '<span>' + esc(a) + '</span>').join('');
+  if($('areas'))$('areas').innerHTML = (S.areas || []).map(a => '<span>' + esc(a) + '</span>').join('');
   $('heroName').textContent = S.name;
   $('heroRole').textContent = S.store;
   $('heroCall').href = 'tel:' + S.phone;
   $('navCall').href = 'tel:' + S.phone;
 
   const live = (S.listings || []).filter(l => l.status === '上架中');
-  $('statListings').textContent = live.length;
-  $('statAreas').textContent = (S.areas || []).length;
-  $('statComm').textContent = (S.communities || []).length;
+  $('statListings').textContent = live.length; fetch('/api/views').then(r=>r.json()).then(v=>{if($('statViews'))$('statViews').textContent=v.count;}).catch(()=>{});
+  if($('statAreas'))$('statAreas').textContent = (S.areas || []).length;
+  if($('statComm'))$('statComm').textContent = (S.communities || []).length;
 
-  $('communities').innerHTML = (S.communities || []).map(c =>
+  if($('communities'))$('communities').innerHTML = (S.communities || []).map(c =>
     '<div class="comm"><h3>' + esc(c.name) + '</h3><p>' + esc(c.note) + '</p></div>').join('');
 
   $('aboutTitle').textContent = '我是阿晢，' + S.name;
