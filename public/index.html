@@ -331,10 +331,11 @@ function render(){
   document.title = S.brand + '｜淡水買房賣房找阿晢';
   $('eyebrow').textContent = S.brand + ' · ' + S.store;
   // 主標題在逗號處斷行，避免「聊聊」自己一行；後半句上色
-  const parts = String(S.heroTitle || '').split(/[，,]/).filter(Boolean);
-  $('heroTitle').innerHTML = parts.length > 1
-    ? esc(parts[0]) + '，<br><span class="hl">' + esc(parts.slice(1).join('，')) + '</span>'
-    : esc(S.heroTitle);
+  const ht = String(S.heroTitle || '').replace(/[，,]/g, '');
+  const cut = ht.indexOf('找阿晢');
+  $('heroTitle').innerHTML = cut > 0
+    ? esc(ht.slice(0, cut)) + '<br><span class="hl">' + esc(ht.slice(cut)) + '</span>'
+    : esc(ht);
   $('heroSub').textContent = S.heroSub;
   $('areas').innerHTML = (S.areas || []).map(a => '<span>' + esc(a) + '</span>').join('');
   $('heroName').textContent = S.name;
